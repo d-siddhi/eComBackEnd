@@ -38,7 +38,7 @@ module.exports = {
   variant, variantPatch: patch(variant), banner, bannerPatch: patch(banner),
   search: list({
     q: optText(100), category: optText(200), brand: optText(500), minPrice: price, maxPrice: price,
-    minRating: z.coerce.number().min(0).max(5).optional(), inStock: queryBool.optional(), featured: queryBool.optional(),
+    minRating: z.coerce.number().min(0).max(5).optional(), inStock: queryBool.optional(), featured: queryBool.optional(), seller: id.optional(),
     attributes: optText(500), status: z.enum(['draft', 'active', 'inactive']).optional(),
     sort: z.enum(['relevance', 'price_asc', 'price_desc', 'newest', 'popularity', 'rating']).optional(),
   }),

@@ -9,7 +9,7 @@ const ROLE = Object.fromEntries(Object.entries(require('../config/rbac').ROLE_IN
 const GROUPS = [
   ['Authentication', /^\/api\/auth/], ['Account, notifications and uploads', /^\/api\/(users|addresses|notifications|uploads)/],
   ['Support and reviews', /support|reviews/], ['Administration and reports', /^\/api\/admin/],
-  ['Catalogue and search', /^\/api\/(home|promotions|categories|brands|products|seller)/], ['Cart and wishlist', /^\/api\/(cart|coupons|wishlist)/],
+  ['Catalogue and search', /^\/api\/(home|promotions|categories|brands|products|seller|shops)/], ['Cart and wishlist', /^\/api\/(cart|coupons|wishlist|stock-alerts)/],
   ['Checkout and orders', /^\/api\/(checkout|orders)/], ['Payments and refunds', /^\/api\/(payments|refunds)/], ['Inventory, shipping and returns', /./],
 ];
 const words = (n) => { const s = n.replace(/([A-Z]+)/g, ' $1').toLowerCase().trim(); return s[0].toUpperCase() + s.slice(1); };

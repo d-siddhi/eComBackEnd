@@ -52,6 +52,7 @@ async function searchProducts(q, { staff = false, seller } = {}) {
   const and = [{ status: staff && q.status ? q.status : staff ? { $exists: true } : 'active' }];
 
   if (seller) and.push({ seller });
+  if (q.seller) and.push({ seller: oid(q.seller) });
 
   if (!staff) {
     const hidden = await Category.distinct('_id', { status: 'inactive' });

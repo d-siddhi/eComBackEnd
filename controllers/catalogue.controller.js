@@ -4,6 +4,7 @@ const { slugify, round2, sameId } = require('../utils/helpers');
 const { can } = require('../config/rbac');
 const { Product, ProductVariant, Category, Brand, Banner, Inventory, Promotion, Seller } = require('../models');
 const { ensureRow } = require('../services/inventory.service');
+const { tellWaiting } = require('../services/stockAlert.service');
 const catalogue = require('../services/catalogue.service');
 
 const seesAll = (user) => can(user, 'products.view');
@@ -116,6 +117,7 @@ module.exports = {
     if (req.body.sku) await catalogue.assertSkuFree(req.body.sku, product._id);
     product.set({ ...clean(req.body), updatedBy: req.user._id });
     await product.save();
+    if (req.body.status === 'active') await tellWaiting(product._id);
     await audit(req, 'product.update', 'Product', product._id, { changes: req.body });
     res.json({ success: true, data: product });
   },
@@ -143,6 +145,7 @@ module.exports = {
     if (req.body.sku) await catalogue.assertSkuFree(req.body.sku, variant._id);
     variant.set(clean(req.body));
     await variant.save();
+    if (req.body.status === 'active') await tellWaiting(variant.product);
     await audit(req, 'variant.update', 'ProductVariant', variant._id, { changes: req.body });
     res.json({ success: true, data: variant });
   },

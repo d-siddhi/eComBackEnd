@@ -26,6 +26,7 @@ const C = {
   Banner: ['Home page banners', 'title imageUrl isActive'],
   Cart: ['One saved cart per customer', 'user items items.product items.variant items.quantity'],
   Wishlist: ['Saved products, private to the customer', 'user items items.product items.variant'],
+  StockAlert: ['Who is waiting for a product to come back in stock (added)', ''],
   Order: ['Orders with item, price and address snapshots', 'orderNumber user items shippingAddress totals status statusHistory paymentStatus items.product items.variant items.name items.sku items.unitPrice items.quantity items.promotionDiscount items.couponDiscount items.lineTotal shippingAddress.recipientName shippingAddress.phone shippingAddress.line1 shippingAddress.line2 shippingAddress.city shippingAddress.postalCode shippingAddress.country totals.subtotal totals.promotionDiscount totals.couponDiscount totals.shippingCharge totals.tax totals.grandTotal statusHistory.status statusHistory.changedAt shippingMethod shippingMethod.id shippingMethod.name paymentMethod coupon coupon.code coupon.id'],
   Payment: ['Payment attempts for an order', 'order user method provider providerReference amount currency status refundedAmount'],
   PaymentEvent: ['Webhook log; stops duplicate processing', 'provider eventId type payment'],

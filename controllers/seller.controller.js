@@ -21,6 +21,12 @@ function saleView(order, sellerId) {
 }
 
 module.exports = {
+  /** What anyone may know about a shop. Contact and tax details stay private. */
+  async getShop(req, res) {
+    const shop = await Seller.findOne({ user: req.params.id, status: 'approved' }).select('user shopName description city createdAt').lean();
+    if (!shop) throw ApiError.notFound('Shop');
+    res.json({ success: true, data: { seller: shop.user, shopName: shop.shopName, description: shop.description, city: shop.city, since: shop.createdAt } });
+  },
   async getMyShop(req, res) {
     const shop = await Seller.findOne({ user: req.user._id }).select('-decidedBy');
     res.json({ success: true, data: shop });

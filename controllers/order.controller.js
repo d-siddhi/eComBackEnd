@@ -1,8 +1,8 @@
 const ApiError = require('../utils/ApiError');
 const audit = require('../services/audit.service');
-const { paginate, escapeRegex, dateRange } = require('../utils/helpers');
+const { paginate, escapeRegex, dateRange, round2, sameId } = require('../utils/helpers');
 const { can } = require('../config/rbac');
-const { Address, Cart, Order, Setting, Shipment } = require('../models');
+const { Address, Cart, Order, Seller, Setting, Shipment } = require('../models');
 const orders = require('../services/order.service');
 const pricing = require('../services/pricing.service');
 
@@ -57,6 +57,28 @@ module.exports = {
     if (staff) query.populate('deliveryPartner', 'firstName lastName phone');
     const shipment = await query;
     res.json({ success: true, data: { ...order.toObject(), shipment } });
+  },
+  /** Built from what was saved when the order was placed, so later price changes cannot alter it. */
+  async getInvoice(req, res) {
+    const order = await orders.findVisible(req.params.id, req.user, canReadAll(req.user));
+    if (order.status === 'cancelled' || !['paid', 'partially_refunded', 'refunded'].includes(order.paymentStatus)) {
+      throw ApiError.conflict('The invoice is ready once the order is paid', 'INVOICE_NOT_READY');
+    }
+    const [settings, shops] = await Promise.all([
+      Setting.current(), Seller.find({ user: { $in: order.items.map((i) => i.seller).filter(Boolean) } }).select('user shopName'),
+    ]);
+    const { orderNumber, createdAt, customer, shippingAddress, currency, totals, coupon, paymentMethod, paymentStatus } = order.toObject();
+    res.json({
+      success: true,
+      data: {
+        store: { name: settings.storeName, email: settings.supportEmail, phone: settings.supportPhone, taxNumber: settings.taxRegistrationNumber },
+        orderNumber, createdAt, customer, shippingAddress, currency, totals, couponCode: coupon?.code, paymentMethod, paymentStatus,
+        items: order.items.map((i) => ({
+          name: i.name, sku: i.sku, attributes: i.attributes, quantity: i.quantity, unitPrice: i.unitPrice, discount: round2(i.promotionDiscount + i.couponDiscount),
+          taxRate: i.taxRate, taxAmount: i.taxAmount, lineTotal: i.lineTotal, soldBy: i.seller && shops.find((s) => sameId(s.user, i.seller))?.shopName,
+        })),
+      },
+    });
   },
   async updateOrderStatus(req, res) {
     const order = await orders.findVisible(req.params.id, req.user, true);

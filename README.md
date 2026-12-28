@@ -222,19 +222,20 @@ In the Fields column, `*` means required and `?` means a URL query parameter. Li
 | GET | `/api/brands` | List brands | Public |  |
 | POST | `/api/brands` | Create brand | Super admin, Admin, Product manager | `name`*, `slug`, `description`, `logoUrl`, `websiteUrl`, `status` |
 | PATCH | `/api/brands/:id` | Update brand | Super admin, Admin, Product manager | `name`, `slug`, `description`, `logoUrl`, `websiteUrl`, `status` |
-| GET | `/api/products` | List products | Public | ?`q`, ?`category`, ?`brand`, ?`minPrice`, ?`maxPrice`, ?`minRating`, ?`inStock`, ?`featured`, ?`attributes`, ?`status`, ?`sort` |
-| GET | `/api/products/search` | List products | Public | ?`q`, ?`category`, ?`brand`, ?`minPrice`, ?`maxPrice`, ?`minRating`, ?`inStock`, ?`featured`, ?`attributes`, ?`status`, ?`sort` |
+| GET | `/api/products` | List products | Public | ?`q`, ?`category`, ?`brand`, ?`minPrice`, ?`maxPrice`, ?`minRating`, ?`inStock`, ?`featured`, ?`seller`, ?`attributes`, ?`status`, ?`sort` |
+| GET | `/api/products/search` | List products | Public | ?`q`, ?`category`, ?`brand`, ?`minPrice`, ?`maxPrice`, ?`minRating`, ?`inStock`, ?`featured`, ?`seller`, ?`attributes`, ?`status`, ?`sort` |
 | GET | `/api/products/:idOrSlug` | Get product | Public |  |
 | POST | `/api/products` | Create product | Super admin, Admin, Seller, Product manager | `name`*, `slug`, `sku`*, `shortDescription`, `description`, `category`*, `brand`, `images`, `attributes`, `keywords`, `price`*, `compareAtPrice`, `costPrice`, `taxRate`, `hsnCode`, `weightGrams`, `dimensionsCm`, `warranty`, `isReturnable`, `returnWindowDays`, `isFeatured`, `status`, `metaTitle`, `metaDescription` |
 | PATCH | `/api/products/:id` | Update product | Super admin, Admin, Seller, Product manager | `name`, `slug`, `sku`, `shortDescription`, `description`, `category`, `brand`, `images`, `attributes`, `keywords`, `price`, `compareAtPrice`, `costPrice`, `taxRate`, `hsnCode`, `weightGrams`, `dimensionsCm`, `warranty`, `isReturnable`, `returnWindowDays`, `isFeatured`, `status`, `metaTitle`, `metaDescription` |
 | DELETE | `/api/products/:id` | Deactivate product | Super admin, Admin, Seller, Product manager |  |
 | POST | `/api/products/:id/variants` | Create variant | Super admin, Admin, Seller, Product manager | `sku`*, `attributes`*, `price`, `compareAtPrice`, `barcode`, `imageUrl`, `weightGrams`, `status` |
 | PATCH | `/api/products/:id/variants/:variantId` | Update variant | Super admin, Admin, Seller, Product manager | `sku`, `attributes`, `price`, `compareAtPrice`, `barcode`, `imageUrl`, `weightGrams`, `status` |
+| GET | `/api/shops/:id` | Get shop | Public |  |
 | GET | `/api/seller/shop` | Get my shop | Signed in |  |
 | POST | `/api/seller/shop` | Apply to sell | Signed in | `shopName`*, `description`, `phone`*, `city`*, `taxNumber` |
 | PATCH | `/api/seller/shop` | Update my shop | Seller | `description`, `phone`, `city`, `taxNumber` |
 | GET | `/api/seller/summary` | Get my summary | Seller |  |
-| GET | `/api/seller/products` | List my products | Seller | ?`q`, ?`category`, ?`brand`, ?`minPrice`, ?`maxPrice`, ?`minRating`, ?`inStock`, ?`featured`, ?`attributes`, ?`status`, ?`sort` |
+| GET | `/api/seller/products` | List my products | Seller | ?`q`, ?`category`, ?`brand`, ?`minPrice`, ?`maxPrice`, ?`minRating`, ?`inStock`, ?`featured`, ?`seller`, ?`attributes`, ?`status`, ?`sort` |
 | GET | `/api/seller/orders` | List my sales | Seller | ?`status` |
 
 ### Cart and wishlist
@@ -254,6 +255,9 @@ In the Fields column, `*` means required and `?` means a URL query parameter. Li
 | POST | `/api/wishlist/items` | Add wishlist item | Signed in | `product`*, `variant` |
 | DELETE | `/api/wishlist/items/:id` | Remove wishlist item | Signed in |  |
 | POST | `/api/wishlist/items/:id/move-to-cart` | Move wishlist item to cart | Signed in | `variant`, `quantity` |
+| GET | `/api/stock-alerts` | List stock alerts | Signed in |  |
+| POST | `/api/stock-alerts` | Create stock alert | Signed in | `product`*, `variant` |
+| DELETE | `/api/stock-alerts/:id` | Remove stock alert | Signed in |  |
 
 ### Checkout and orders
 
@@ -263,6 +267,8 @@ In the Fields column, `*` means required and `?` means a URL query parameter. Li
 | POST | `/api/orders` | Place order | Signed in | `addressId`, `address`, `shippingMethodId`*, `paymentMethod`*, `expectedTotal`, `customerNote`, `isGift`, `giftMessage` |
 | GET | `/api/orders` | List orders | Signed in | ?`status`, ?`paymentStatus`, ?`q`, ?`from`, ?`to` |
 | GET | `/api/orders/:id` | Get order | Signed in |  |
+| GET | `/api/orders/:id/invoice` | Get invoice | Signed in |  |
+| POST | `/api/orders/:id/buy-again` | Buy again | Signed in |  |
 | POST | `/api/orders/:id/cancel` | Cancel my order | Signed in | `reason`* |
 | PATCH | `/api/orders/:id/status` | Update order status | Super admin, Admin, Order manager, Fulfilment staff | `status`*, `note` |
 
@@ -328,4 +334,4 @@ All database fields, status rules and open decisions are in [docs/Backend_Additi
 - Connect a real payment gateway in `services/paymentProvider.js`. The simulator is refused in production.
 - Add an SMTP email account.
 - Set up HTTPS, database backups and monitoring.
-- SMS, courier integration, invoices and guest checkout are not included.
+- SMS, courier integration and guest checkout are not included. Invoices use the order number and are not checked against any tax law.

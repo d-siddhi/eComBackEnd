@@ -2,13 +2,14 @@ const ApiError = require('../utils/ApiError');
 const { sameId } = require('../utils/helpers');
 const { Cart, Wishlist, Product, ProductVariant, Setting, Inventory } = require('../models');
 const pricing = require('../services/pricing.service');
+const { findVisible } = require('../services/order.service');
 
 const findCart = async (userId) => (await Cart.findOne({ user: userId })) || new Cart({ user: userId });
 const findWishlist = async (userId) => (await Wishlist.findOne({ user: userId })) || new Wishlist({ user: userId });
 
-async function sendCart(req, res, cart, status = 200) {
+async function sendCart(req, res, cart, status = 200, extra = {}) {
   const q = await pricing.quote({ user: req.user, items: cart.items, couponCode: cart.couponCode });
-  res.status(status).json({ success: true, data: { ...pricing.present(q), couponCode: cart.couponCode ?? null } });
+  res.status(status).json({ success: true, data: { ...pricing.present(q), couponCode: cart.couponCode ?? null, ...extra } });
 }
 
 /** Adds an item after checking the option, stock and quantity limit. */
@@ -21,6 +22,21 @@ async function putInCart(cart, { product, variant = null, quantity }) {
     if (cart.items.length >= 100) throw ApiError.conflict('Your cart is full', 'CART_FULL');
     cart.items.push({ product, variant, quantity, priceWhenAdded: price });
   }
+}
+
+/** Adds what it can and reports the rest, so one unavailable item does not lose the others. */
+async function putAllInCart(cart, items) {
+  const skipped = [];
+  for (const item of items) {
+    try {
+      await putInCart(cart, item);
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+      skipped.push({ ...item, code: err.code, message: err.message });
+    }
+  }
+  await cart.save();
+  return skipped;
 }
 
 async function checkItem(productId, variantId, quantity) {
@@ -91,18 +107,16 @@ module.exports = {
   /** The browser keeps a visitor's cart and sends it here after sign-in. */
   async mergeGuestCart(req, res) {
     const cart = await findCart(req.user._id);
-    const skipped = [];
-    for (const item of req.body.items) {
-      try {
-        await putInCart(cart, item);
-      } catch (err) {
-        if (!(err instanceof ApiError)) throw err;
-        skipped.push({ ...item, code: err.code, message: err.message });
-      }
-    }
-    await cart.save();
-    const q = await pricing.quote({ user: req.user, items: cart.items, couponCode: cart.couponCode });
-    res.json({ success: true, data: { ...pricing.present(q), skipped } });
+    const skipped = await putAllInCart(cart, req.body.items);
+    await sendCart(req, res, cart, 200, { skipped });
+  },
+  /** Puts the items of a past order in the cart at today's prices. */
+  async buyAgain(req, res) {
+    const order = await findVisible(req.params.id, req.user, false);
+    const cart = await findCart(req.user._id);
+    const names = new Map(order.items.map((i) => [String(i.product), i.name]));
+    const skipped = await putAllInCart(cart, order.items.map(({ product, variant, quantity }) => ({ product, variant, quantity })));
+    await sendCart(req, res, cart, 200, { added: order.items.length - skipped.length, skipped: skipped.map((s) => ({ ...s, name: names.get(String(s.product)), ...(s.code === 'NOT_FOUND' && { message: 'It is no longer sold' }) })) });
   },
   async applyCouponToCart(req, res) {
     const cart = await findCart(req.user._id);

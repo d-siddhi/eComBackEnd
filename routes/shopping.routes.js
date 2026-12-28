@@ -4,6 +4,7 @@ const validate = require('../middleware/validate');
 const v = require('../validators/shopping.validator');
 const cart = require('../controllers/cart.controller');
 const orders = require('../controllers/order.controller');
+const alerts = require('../controllers/stockAlert.controller');
 
 router.get('/cart', authenticate, cart.getCart);
 router.delete('/cart', authenticate, cart.clearCart);
@@ -20,10 +21,16 @@ router.post('/wishlist/items', authenticate, validate({ body: v.wishlistItem }),
 router.delete('/wishlist/items/:id', authenticate, cart.removeWishlistItem);
 router.post('/wishlist/items/:id/move-to-cart', authenticate, validate({ body: v.moveToCart }), cart.moveWishlistItemToCart);
 
+router.get('/stock-alerts', authenticate, alerts.listStockAlerts);
+router.post('/stock-alerts', authenticate, validate({ body: v.wishlistItem }), alerts.createStockAlert);
+router.delete('/stock-alerts/:id', authenticate, alerts.removeStockAlert);
+
 router.post('/checkout/validate', authenticate, validate({ body: v.checkout }), becomeBuyer, orders.validateCheckout);
 router.post('/orders', authenticate, validate({ body: v.order }), becomeBuyer, orders.placeOrder);
 router.get('/orders', authenticate, validate({ query: v.orderList }), orders.listOrders);
 router.get('/orders/:id', authenticate, orders.getOrder);
+router.get('/orders/:id/invoice', authenticate, orders.getInvoice);
+router.post('/orders/:id/buy-again', authenticate, cart.buyAgain);
 router.post('/orders/:id/cancel', authenticate, validate({ body: v.cancel }), orders.cancelMyOrder);
 router.patch('/orders/:id/status', authenticate, allow('orders.process'), validate({ body: v.orderStatus }), orders.updateOrderStatus);
 

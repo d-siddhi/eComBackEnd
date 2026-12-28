@@ -11,7 +11,7 @@ const PUBLIC = [
   'POST /api/auth/register', 'POST /api/auth/login', 'POST /api/auth/refresh', 'POST /api/auth/verify-email',
   'POST /api/auth/forgot-password', 'POST /api/auth/reset-password', 'GET /api/home', 'GET /api/promotions', 'GET /api/categories',
   'GET /api/brands', 'GET /api/products', 'GET /api/products/search', 'GET /api/products/:idOrSlug', 'GET /api/products/:id/reviews',
-  'GET /api/shipping/options', 'POST /api/payments/webhook',
+  'GET /api/shipping/options', 'GET /api/shops/:id', 'POST /api/payments/webhook',
 ];
 const endpoints = require('../routes').flatMap(([base, router]) => router.stack.filter((l) => l.route).flatMap((l) =>
   Object.keys(l.route.methods).map((method) => ({

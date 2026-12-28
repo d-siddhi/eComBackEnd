@@ -1,5 +1,6 @@
 const ApiError = require('../utils/ApiError');
 const { Inventory, StockMovement, Product, ProductVariant } = require('../models');
+const { tellWaiting } = require('./stockAlert.service');
 
 const key = (i) => ({ product: i.product?._id ?? i.product, variant: i.variant?._id ?? i.variant ?? null });
 
@@ -15,6 +16,9 @@ async function change(item, { inc, guard, type, quantity, ...meta }) {
   const movement = await StockMovement.create({
     inventory: row._id, ...key(item), type, quantity, onHandAfter: row.onHand, reservedAfter: row.reserved, ...meta,
   });
+  const gained = (inc.onHand || 0) - (inc.reserved || 0);
+  const available = row.onHand - row.reserved;
+  if (available > 0 && available - gained <= 0) await tellWaiting(row.product);
   return { inventory: row, movement };
 }
 

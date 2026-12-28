@@ -10,6 +10,7 @@ module.exports = {
   Banner: require('./Banner'),
   Cart: require('./Cart'),
   Wishlist: require('./Wishlist'),
+  StockAlert: require('./StockAlert'),
   Order: require('./Order'),
   Payment: require('./Payment'),
   PaymentEvent: require('./PaymentEvent'),

@@ -7,6 +7,7 @@ const c = require('../controllers/seller.controller');
 
 const selling = [authenticate, allow('products.own')];
 
+router.get('/shops/:id', c.getShop);
 router.get('/seller/shop', authenticate, c.getMyShop);
 router.post('/seller/shop', authenticate, validate({ body: v.shop }), c.applyToSell);
 router.patch('/seller/shop', selling, validate({ body: v.shopPatch }), c.updateMyShop);
