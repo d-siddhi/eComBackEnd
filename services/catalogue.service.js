@@ -36,16 +36,15 @@ async function idsWithAttribute(name, value) {
 }
 const exact = (s) => new RegExp(`^${escapeRegex(s)}$`, 'i');
 
-/** Products with sellable stock, looking at active variants only when a product has variants. */
-async function inStockIds() {
-  const rows = await Inventory.aggregate([
-    { $match: { $expr: { $gt: ['$onHand', '$reserved'] } } },
-    { $lookup: { from: 'products', localField: 'product', foreignField: '_id', as: 'p', pipeline: [{ $project: { hasVariants: 1 } }] } },
-    { $lookup: { from: 'productvariants', localField: 'variant', foreignField: '_id', as: 'v', pipeline: [{ $project: { status: 1 } }] } },
-    { $match: { $or: [{ 'p.hasVariants': false, variant: null }, { 'p.hasVariants': true, 'v.status': 'active' }] } },
-    { $group: { _id: '$product' } },
+/** Matches products with sellable stock, looking at active variants only when a product has variants. */
+async function inStockFilter() {
+  const available = { $expr: { $gt: ['$onHand', '$reserved'] } };
+  const inactive = await ProductVariant.distinct('_id', { status: 'inactive' });
+  const [plain, withVariants] = await Promise.all([
+    Inventory.distinct('product', { ...available, variant: null }),
+    Inventory.distinct('product', { ...available, variant: { $nin: [null, ...inactive] } }),
   ]);
-  return rows.map((r) => r._id);
+  return { $or: [{ hasVariants: false, _id: { $in: plain } }, { hasVariants: true, _id: { $in: withVariants } }] };
 }
 
 async function searchProducts(q, { staff = false, seller } = {}) {
@@ -76,7 +75,7 @@ async function searchProducts(q, { staff = false, seller } = {}) {
   if (q.maxPrice != null) and.push({ price: { $lte: q.maxPrice } });
   if (q.minRating) and.push({ ratingAverage: { $gte: q.minRating } });
   if (q.featured) and.push({ isFeatured: true });
-  if (q.inStock) and.push({ _id: { $in: await inStockIds() } });
+  if (q.inStock) and.push(await inStockFilter());
   for (const pair of q.attributes ? q.attributes.split(',') : []) {
     const [name, ...rest] = pair.split(':');
     const value = rest.join(':');

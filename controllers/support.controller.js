@@ -87,7 +87,14 @@ module.exports = {
 
   async listProductReviews(req, res) {
     const sort = { newest: { createdAt: -1 }, highest: { rating: -1 }, lowest: { rating: 1 } }[req.q.sort];
-    res.json(await paginate(ProductReview, { product: req.params.id, status: 'approved' }, req.q, { sort, select: 'reviewerName rating title comment images createdAt' }));
+    const [page, counts] = await Promise.all([
+      paginate(ProductReview, { product: req.params.id, status: 'approved' }, req.q, { sort, select: 'reviewerName rating title comment images createdAt' }),
+      ProductReview.aggregate([{ $match: { product: new Types.ObjectId(req.params.id), status: 'approved' } }, { $group: { _id: '$rating', count: { $sum: 1 } } }]),
+    ]);
+    const stars = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, counts.find((c) => c._id === n)?.count || 0]));
+    const count = counts.reduce((sum, c) => sum + c.count, 0);
+    const average = count ? round2(counts.reduce((sum, c) => sum + c._id * c.count, 0) / count) : 0;
+    res.json({ ...page, summary: { average, count, stars } });
   },
   async submitReview(req, res) {
     const order = await Order.findOne({ user: req.user._id, status: { $in: ['delivered', 'returned'] }, 'items.product': req.params.id, deliveredAt: { $ne: null } });

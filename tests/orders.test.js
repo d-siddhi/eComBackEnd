@@ -189,6 +189,7 @@ test('fulfilment, COD settlement, partial return, refund, review and reports', a
   assert.equal((await c.get(`/products/${s.product._id}/reviews`)).body.data.length, 0);
   await s.ok(s.admin.patch(`/admin/reviews/${review._id}`, { status: 'approved' }));
   assert.equal((await m.Product.findById(s.product._id)).ratingAverage, 4);
+  assert.deepEqual((await c.get(`/products/${s.product._id}/reviews`)).body.summary, { average: 4, count: 1, stars: { 1: 0, 2: 0, 3: 0, 4: 1, 5: 0 } });
 
   const sales = (await s.admin.get(`/admin/reports/sales?product=${s.product._id}`)).body.data;
   assert.deepEqual([sales.summary.orders, sales.summary.units, sales.summary.revenue], [1, 3, 300]);

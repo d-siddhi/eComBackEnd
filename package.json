@@ -12,6 +12,7 @@
     "dev": "node --watch server.js",
     "dev:memory": "node scripts/dev-memory.js",
     "seed": "node scripts/seed.js",
+    "seed:catalogue": "node scripts/seed-catalogue.js",
     "seed:users": "node scripts/seed-users.js",
     "migrate:roles": "node scripts/migrate-roles.js",
     "test": "node --test tests/*.test.js",
