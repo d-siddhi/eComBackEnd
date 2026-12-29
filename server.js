@@ -1,3 +1,4 @@
+const fs = require('fs');
 const mongoose = require('mongoose');
 const env = require('./config/env');
 const { connectDb } = require('./config/db');
@@ -5,8 +6,9 @@ const app = require('./app');
 const { expireUnpaidOrders } = require('./services/order.service');
 
 async function start() {
+  fs.mkdirSync(env.uploadDir, { recursive: true }); // A new disk starts empty.
   await connectDb(env.mongoUri);
-  const server = app.listen(env.port, (err) => {
+  const server = app.listen(env.port, '0.0.0.0', (err) => {
     if (err) { console.error(`Could not start: ${err.message}`); process.exit(1); }
     console.log(`API ready at http://localhost:${env.port}/api (${env.nodeEnv})`);
   });

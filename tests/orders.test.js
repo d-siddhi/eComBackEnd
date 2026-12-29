@@ -59,6 +59,7 @@ test('delivery area, changed total and other customers\' orders are refused', as
   assert.equal((await c.post('/orders', { address, shippingMethodId: s.method._id, paymentMethod: 'cod', expectedTotal: 1 }, { 'Idempotency-Key': randomUUID() })).body.error.code, 'TOTAL_CHANGED');
   const check = (await c.post('/checkout/validate', { address, shippingMethodId: s.method._id })).body.data;
   assert.equal(check.canCheckout, true);
+  assert.equal(check.onlineAvailable, true);
   const order = (await c.post('/orders', { address, shippingMethodId: s.method._id, paymentMethod: 'cod', expectedTotal: check.totals.grandTotal }, { 'Idempotency-Key': randomUUID() })).body.data;
   assert.equal(order.totals.grandTotal, 140);
   assert.equal((await other.get(`/orders/${order._id}`)).status, 404);

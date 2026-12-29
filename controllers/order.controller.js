@@ -5,6 +5,7 @@ const { can } = require('../config/rbac');
 const { Address, Cart, Order, Seller, Setting, Shipment } = require('../models');
 const orders = require('../services/order.service');
 const pricing = require('../services/pricing.service');
+const providers = require('../services/paymentProvider');
 
 const ADDRESS_FIELDS = ['recipientName', 'phone', 'alternatePhone', 'line1', 'line2', 'landmark', 'city', 'state', 'postalCode', 'country', 'deliveryInstructions'];
 const canReadAll = (user) => can(user, 'orders.view');
@@ -26,6 +27,7 @@ module.exports = {
       data: {
         ...view, shippingAddress: address, deliveryAvailable: q.options.length > 0, canCheckout: view.canCheckout && !!q.shipping,
         codAvailable: !!q.shipping?.codAvailable && q.settings.codEnabled && q.totals.grandTotal <= q.settings.codMaxOrderValue,
+        onlineAvailable: providers.enabled(),
       },
     });
   },

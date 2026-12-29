@@ -1,3 +1,4 @@
+const path = require('path');
 require('dotenv').config({ quiet: true });
 
 const e = process.env;
@@ -15,6 +16,8 @@ const env = {
   trustProxy: Number(e.TRUST_PROXY) || 0,
   paymentProvider: e.PAYMENT_PROVIDER || 'none',
   smtp: { host: e.SMTP_HOST, port: Number(e.SMTP_PORT) || 587, user: e.SMTP_USER, pass: e.SMTP_PASS },
+  // On a host that replaces its files on each deploy, point this at a permanent disk.
+  uploadDir: path.resolve(e.UPLOAD_DIR || path.join(__dirname, '..', 'uploads')),
   mailFrom: e.MAIL_FROM || 'store@example.com',
 };
 env.isProd = env.nodeEnv === 'production';
@@ -25,5 +28,11 @@ for (const [name, value] of [['JWT_SECRET', env.jwtSecret], ['PAYMENT_WEBHOOK_SE
 }
 if (!['mock', 'none'].includes(env.paymentProvider)) throw new Error(`Unknown PAYMENT_PROVIDER "${env.paymentProvider}"`);
 if (env.isProd && env.paymentProvider === 'mock') throw new Error('PAYMENT_PROVIDER=mock is not allowed in production');
+
+// Without these the API would start but point at localhost, which is hard to notice on a live site.
+if (env.isProd) {
+  const missing = ['MONGODB_URI', 'CORS_ORIGINS', 'FRONTEND_URL'].filter((name) => !e[name]);
+  if (missing.length) throw new Error(`Set these variables in production: ${missing.join(', ')}`);
+}
 
 module.exports = env;

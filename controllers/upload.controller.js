@@ -1,9 +1,8 @@
 const crypto = require('crypto');
 const fs = require('fs/promises');
 const path = require('path');
+const env = require('../config/env');
 const ApiError = require('../utils/ApiError');
-
-const DIR = path.join(__dirname, '..', 'uploads');
 
 /** The type is taken from the file content, never from the name or header the browser sends. */
 function imageType(b) {
@@ -21,7 +20,7 @@ module.exports = {
     if (types.includes(null)) throw ApiError.badRequest('Only JPG, PNG and WebP images are allowed', 'UPLOAD_ERROR');
     const urls = await Promise.all(req.files.map(async (f, i) => {
       const name = `${crypto.randomUUID()}.${types[i]}`;
-      await fs.writeFile(path.join(DIR, name), f.buffer);
+      await fs.writeFile(path.join(env.uploadDir, name), f.buffer);
       return `/uploads/${name}`;
     }));
     res.status(201).json({ success: true, data: { urls } });

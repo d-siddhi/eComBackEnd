@@ -45,6 +45,7 @@ To try it without a database, run `npm run dev:memory`. Its data is lost when it
 | `TRUST_PROXY` | Number of proxies in front of the API |
 | `PAYMENT_PROVIDER` | `mock` (development only) or `none` (cash on delivery only) |
 | `SMTP_*`, `MAIL_FROM` | Email account. Without it, development emails print in the console |
+| `UPLOAD_DIR` | Folder for uploaded images, default `uploads/`. Use a permanent disk when deployed |
 | `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Admin created by `npm run seed` |
 
 Never commit `.env`.
@@ -330,6 +331,8 @@ In the Fields column, `*` means required and `?` means a URL query parameter. Li
 All database fields, status rules and open decisions are in [docs/Backend_Additional_Details.pdf](docs/Backend_Additional_Details.pdf).
 
 ## Before going live
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the steps on Render, Vercel and MongoDB Atlas.
 
 - Connect a real payment gateway in `services/paymentProvider.js`. The simulator is refused in production.
 - Add an SMTP email account.
