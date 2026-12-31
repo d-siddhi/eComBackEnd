@@ -27,7 +27,7 @@ To try it without a database, run `npm run dev:memory`. Its data is lost when it
 | `npm start` | Start for deployment |
 | `npm run dev:memory` | Start with sample data and a temporary database |
 | `npm run seed` | Create the admin, plus sample data outside production |
-| `npm run seed:catalogue` | Add about 21,800 demo products with photos, specifications, sizes, stock, ratings and reviews. Add `-- --remove` to take them out. Refuses to run on a live shop, because the reviews are invented and the photos belong to others |
+| `npm run seed:catalogue` | Add 24 demo shops and a catalogue of current products with HD photos, specifications, options, stock, ratings and reviews. `-- --replace` first deletes every product, brand and category; `-- --remove` takes the demo catalogue out. Refuses to run on a live shop, because the shops and reviews are invented and the photos belong to others |
 | `npm test` | Run the tests on a temporary database |
 | `npm run docs` | Rebuild the PDF and the endpoint list below (needs Chrome or Edge) |
 
