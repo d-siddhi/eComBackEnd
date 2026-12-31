@@ -102,9 +102,10 @@ async function searchProducts(q, { staff = false, seller } = {}) {
 
   const phrase = escapeRegex((q.q || '').trim());
   const hit = (regex, points) => ({ $cond: [{ $regexMatch: { input: '$name', regex, options: 'i' } }, points, 0] });
+  // A name may start with its brand, so "iphone 18" finds "Apple iPhone 18" before "Case for iPhone 18".
   const pipeline = [
     { $match: filter },
-    ...(sort.score ? [{ $addFields: { score: phrase ? { $add: [hit(`^${phrase}`, 4), hit(phrase, 2), ...words.map((w) => hit(escapeRegex(w), 1))] } : 0 } }] : []),
+    ...(sort.score ? [{ $addFields: { score: phrase ? { $add: [hit(`^(\\S+ )?${phrase}`, 4), hit(`^(\\S+ )?${phrase}$`, 2), hit(phrase, 2), ...words.map((w) => hit(escapeRegex(w), 1))] } : 0 } }] : []),
     { $sort: { ...sort, _id: -1 } },
     { $skip: (q.page - 1) * q.limit },
     { $limit: q.limit },
